@@ -11,14 +11,15 @@ class VehicleController extends Controller
 {
     public function index()
     {
-        $vehicles = Vehicle::with('category')->latest()->get();
+        $vehicles = Vehicle::with(['category', 'location'])->latest()->get();
         return view('admin.vehicles.index', compact('vehicles'));
     }
 
     public function create()
     {
         $categories = VehicleCategory::all();
-        return view('admin.vehicles.create', compact('categories'));
+        $locations = \App\Models\Location::all();
+        return view('admin.vehicles.create', compact('categories', 'locations'));
     }
 
     public function store(Request $request)
@@ -32,6 +33,7 @@ class VehicleController extends Controller
             'weekly_rate' => 'nullable|numeric|min:0',
             'monthly_rate' => 'nullable|numeric|min:0',
             'category_id' => 'required|exists:vehicle_categories,id',
+            'location_id' => 'nullable|exists:locations,id',
             'status' => 'required|in:available,rented,maintenance',
             'color' => 'nullable|string|max:50',
             'description' => 'nullable|string',
@@ -53,7 +55,8 @@ class VehicleController extends Controller
     {
         $vehicle = Vehicle::findOrFail($id);
         $categories = VehicleCategory::all();
-        return view('admin.vehicles.edit', compact('vehicle', 'categories'));
+        $locations = \App\Models\Location::all();
+        return view('admin.vehicles.edit', compact('vehicle', 'categories', 'locations'));
     }
 
     public function update(Request $request, string $id)
@@ -69,6 +72,7 @@ class VehicleController extends Controller
             'weekly_rate' => 'nullable|numeric|min:0',
             'monthly_rate' => 'nullable|numeric|min:0',
             'category_id' => 'required|exists:vehicle_categories,id',
+            'location_id' => 'nullable|exists:locations,id',
             'status' => 'required|in:available,rented,maintenance',
             'color' => 'nullable|string|max:50',
             'description' => 'nullable|string',

@@ -75,5 +75,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('maintenance', \App\Http\Controllers\Admin\MaintenanceRecordController::class);
         Route::resource('reservations', \App\Http\Controllers\Admin\ReservationController::class);
         Route::patch('reservations/{reservation}/status', [\App\Http\Controllers\Admin\ReservationController::class, 'updateStatus'])->name('reservations.status');
+        
+        Route::get('payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('payments.index');
+        Route::get('payments/{payment}', [\App\Http\Controllers\Admin\PaymentController::class, 'show'])->name('payments.show');
+        Route::patch('payments/{payment}/status', [\App\Http\Controllers\Admin\PaymentController::class, 'updateStatus'])->name('payments.status');
     });
 });

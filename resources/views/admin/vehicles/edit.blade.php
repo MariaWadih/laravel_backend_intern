@@ -111,6 +111,21 @@
                                 @error('category_id') <p class="text-red-500 text-xs font-bold mt-1">{{ $message }}</p> @enderror
                             </div>
 
+                            <!-- Location -->
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Location</label>
+                                <select name="location_id"
+                                    class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-none focus:ring-2 focus:ring-blue-600/20 font-bold text-slate-900 transition-all">
+                                    <option value="">Select Location</option>
+                                    @foreach($locations as $location)
+                                        <option value="{{ $location->id }}" {{ old('location_id', $vehicle->location_id) == $location->id ? 'selected' : '' }}>
+                                            {{ $location->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('location_id') <p class="text-red-500 text-xs font-bold mt-1">{{ $message }}</p> @enderror
+                            </div>
+
                             <!-- Status -->
                             <div class="space-y-2">
                                 <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Status</label>

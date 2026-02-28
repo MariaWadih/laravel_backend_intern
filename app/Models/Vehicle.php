@@ -10,6 +10,7 @@ class Vehicle extends Model
 {
     protected $fillable = [
         'category_id',
+        'location_id',
         'make',
         'model',
         'year',
@@ -33,6 +34,11 @@ class Vehicle extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(VehicleCategory::class, 'category_id');
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
     }
 
     public function reservations(): HasMany

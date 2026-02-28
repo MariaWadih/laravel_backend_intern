@@ -31,18 +31,19 @@
                         <table class="w-full text-left">
                             <thead class="bg-slate-50/50">
                                 <tr>
-                                    <th class="px-10 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Asset & Specs</th>
-                                    <th class="px-10 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Class</th>
-                                    <th class="px-10 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Plates</th>
-                                    <th class="px-10 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Pricing Tiers</th>
-                                    <th class="px-10 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
-                                    <th class="px-10 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Asset & Specs</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Class</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Location</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Plates</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Pricing Tiers</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
+                                    <th class="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-50">
                                 @foreach($vehicles as $vehicle)
                                     <tr class="hover:bg-slate-50/50 transition-colors">
-                                        <td class="px-10 py-6">
+                                        <td class="px-6 py-6">
                                             <div class="flex items-center space-x-3">
                                                 <div class="h-10 w-16 bg-slate-100 rounded-lg overflow-hidden shrink-0">
                                                     <img src="{{ $vehicle->image_url ?? 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=200' }}" class="w-full h-full object-cover">
@@ -61,13 +62,23 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td class="px-10 py-6">
+                                        <td class="px-6 py-6">
                                             <span class="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-bold text-slate-600 uppercase">{{ $vehicle->category->name }}</span>
                                         </td>
-                                        <td class="px-10 py-6">
+                                        <td class="px-6 py-6 font-bold text-slate-500">
+                                            @if($vehicle->location)
+                                                <div class="flex items-center text-slate-500 space-x-1.5">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+                                                    <span class="text-xs font-bold">{{ $vehicle->location->name }}</span>
+                                                </div>
+                                            @else
+                                                <span class="text-[10px] font-bold text-slate-300 uppercase italic">Not assigned</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-6">
                                             <span class="text-sm font-mono font-bold text-slate-500">{{ $vehicle->plate_number }}</span>
                                         </td>
-                                        <td class="px-10 py-6">
+                                        <td class="px-6 py-6">
                                             <div class="flex flex-col">
                                                 <span class="text-sm font-black text-blue-600">${{ number_format($vehicle->daily_rate, 0) }}<span class="text-[10px] text-slate-400 font-bold ml-1">/day</span></span>
                                                 @if($vehicle->weekly_rate)
@@ -78,12 +89,12 @@
                                                 @endif
                                             </div>
                                         </td>
-                                        <td class="px-10 py-6">
-                                            <span class="inline-flex px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest {{ $vehicle->status === 'available' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600' }}">
+                                        <td class="px-6 py-6">
+                                            <span class="inline-flex px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest {{ $vehicle->status === 'available' ? 'bg-green-50 text-green-600' : ($vehicle->status === 'maintenance' ? 'bg-orange-50 text-orange-600' : 'bg-red-50 text-red-600') }}">
                                                 {{ $vehicle->status }}
                                             </span>
                                         </td>
-                                        <td class="px-10 py-6 text-right space-x-2">
+                                        <td class="px-6 py-6 text-right space-x-2">
                                             <div class="flex items-center justify-end space-x-2">
                                                 <a href="{{ route('admin.vehicles.edit', $vehicle->id) }}" class="p-2 rounded-xl bg-slate-50 text-slate-400 hover:text-blue-600 transition-all">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>

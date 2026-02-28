@@ -28,8 +28,9 @@ class WebController extends Controller
 
     public function vehicles(Request $request)
     {
-        $query = Vehicle::query()->with('category')->where('status', 'available');
+        $query = Vehicle::query()->with(['category', 'location'])->where('status', 'available');
 
+        // Search by name (make or model)
         if ($request->filled('search')) {
             $query->where(function($q) use ($request) {
                 $q->where('make', 'like', '%' . $request->search . '%')
@@ -37,17 +38,49 @@ class WebController extends Controller
             });
         }
 
+        // Search by location
+        if ($request->filled('location')) {
+            $query->where('location_id', $request->location);
+        }
+
+        // Filter by Pick-up Date (availability)
+        if ($request->filled('start_date')) {
+            $date = $request->start_date;
+            // Exclude if has active reservation
+            $query->whereDoesntHave('reservations', function($q) use ($date) {
+                $q->where('status', '!=', 'cancelled')
+                  ->where(function($sq) use ($date) {
+                      $sq->whereDate('pickup_date', '<=', $date)
+                         ->whereDate('return_date', '>=', $date);
+                  });
+            });
+
+            // Exclude if has active maintenance
+            $query->whereDoesntHave('maintenanceRecords', function($q) use ($date) {
+                $q->where('status', '!=', 'completed')
+                  ->where(function($sq) use ($date) {
+                      $sq->whereDate('start_date', '<=', $date)
+                         ->whereDate('end_date', '>=', $date);
+                  });
+            });
+        }
+
         if ($request->filled('category')) {
             $query->where('category_id', $request->category);
         }
 
-        // Location filtering could be added here if vehicles were tied to locations.
-        // For now, we'll just keep it as a UI filter that might be used for reservations.
-
         $vehicles = $query->paginate(12)->withQueryString();
         $categories = VehicleCategory::all();
+        $locations = \App\Models\Location::all();
 
-        return view('vehicles.index', compact('vehicles', 'categories'));
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('vehicles.partials.vehicle-grid', compact('vehicles'))->render(),
+                'count' => $vehicles->total()
+            ]);
+        }
+
+        return view('vehicles.index', compact('vehicles', 'categories', 'locations'));
     }
 
     public function showVehicle(Vehicle $vehicle)
@@ -64,8 +97,52 @@ class WebController extends Controller
             'insurance_plan_id' => 'nullable|exists:insurance_plans,id',
         ]);
 
-        $startDate = Carbon::parse($validated['start_date']);
-        $endDate = Carbon::parse($validated['end_date']);
+        $startDateStr = $validated['start_date'];
+        $endDateStr = $validated['end_date'];
+
+        $startDate = Carbon::parse($startDateStr);
+        $endDate = Carbon::parse($endDateStr);
+
+        // Check if already reserved
+        $isReserved = Reservation::where('vehicle_id', $vehicle->id)
+            ->where('status', '!=', 'cancelled')
+            ->where(function($q) use ($startDateStr, $endDateStr) {
+                $q->where(function($sq) use ($startDateStr, $endDateStr) {
+                    $sq->whereDate('pickup_date', '<=', $startDateStr)
+                       ->whereDate('return_date', '>=', $startDateStr);
+                })->orWhere(function($sq) use ($startDateStr, $endDateStr) {
+                    $sq->whereDate('pickup_date', '<=', $endDateStr)
+                       ->whereDate('return_date', '>=', $endDateStr);
+                })->orWhere(function($sq) use ($startDateStr, $endDateStr) {
+                    $sq->whereDate('pickup_date', '>=', $startDateStr)
+                       ->whereDate('return_date', '<=', $endDateStr);
+                });
+            })->exists();
+
+        if ($isReserved) {
+            return back()->withErrors(['start_date' => 'The vehicle is already reserved for these dates.'])->withInput();
+        }
+
+        // Check if under maintenance
+        $isUnderMaintenance = MaintenanceRecord::where('vehicle_id', $vehicle->id)
+            ->where('status', '!=', 'completed')
+            ->where(function($q) use ($startDateStr, $endDateStr) {
+                $q->where(function($sq) use ($startDateStr, $endDateStr) {
+                    $sq->whereDate('start_date', '<=', $startDateStr)
+                       ->whereDate('end_date', '>=', $startDateStr);
+                })->orWhere(function($sq) use ($startDateStr, $endDateStr) {
+                    $sq->whereDate('start_date', '<=', $endDateStr)
+                       ->whereDate('end_date', '>=', $endDateStr);
+                })->orWhere(function($sq) use ($startDateStr, $endDateStr) {
+                    $sq->whereDate('start_date', '>=', $startDateStr)
+                       ->whereDate('end_date', '<=', $endDateStr);
+                });
+            })->exists();
+
+        if ($isUnderMaintenance) {
+            return back()->withErrors(['start_date' => 'The vehicle is under maintenance during the selected dates.'])->withInput();
+        }
+
         $days = $startDate->diffInDays($endDate);
         if ($days == 0) $days = 1;
 
