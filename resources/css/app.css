@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+@plugin "@tailwindcss/forms";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Outfit', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #2563eb;
+    --color-secondary: #7c3aed;
+}
+
+@layer base {
+    * {
+        @apply transition-colors duration-200;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+.text-gradient {
+    @apply bg-clip-text text-transparent bg-linear-to-r from-blue-600 to-indigo-600;
+}
+
+.glass-card {
+    @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-xl;
+}
