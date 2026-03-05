@@ -41,14 +41,7 @@
                     <a href="{{ route('vehicles.show', $vehicle) }}" class="flex-1 text-center py-4 rounded-xl bg-slate-50 text-slate-900 font-bold text-xs hover:bg-slate-900 hover:text-white transition-all">
                         View Details
                     </a>
-                    @php
-                        $bookParams = [
-                            'start_date' => request('start_date'),
-                            'location_id' => request('location')
-                        ];
-                        $bookUrl = route('vehicles.show', $vehicle) . '?' . http_build_query($bookParams) . '#booking-form';
-                    @endphp
-                    <a href="{{ $bookUrl }}" class="flex-1 text-center py-4 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 transition-all shadow-[0_4px_20px_rgba(37,99,235,0.2)]">
+                    <a href="{{ route('vehicles.show', $vehicle) }}" class="flex-1 text-center py-4 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 transition-all shadow-[0_4px_20px_rgba(37,99,235,0.2)]">
                         Book Now
                     </a>
                 </div>

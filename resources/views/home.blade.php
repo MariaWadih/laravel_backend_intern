@@ -188,21 +188,9 @@
                                 </div>
                             </div>
                             
-                            <div class="flex gap-3">
-                                <a href="{{ route('vehicles.show', $vehicle) }}" class="flex-1 text-center py-4 rounded-xl bg-slate-50 text-slate-900 font-bold text-sm hover:bg-slate-900 hover:text-white transition-all">
-                                    View Details
-                                </a>
-                                @php
-                                    $homeBookParams = [
-                                        'start_date' => request('start_date'),
-                                        'location_id' => request('location')
-                                    ];
-                                    $homeBookUrl = route('vehicles.show', $vehicle) . '?' . http_build_query($homeBookParams) . '#booking-form';
-                                @endphp
-                                <a href="{{ $homeBookUrl }}" class="flex-1 text-center py-4 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 transition-all shadow-md shadow-blue-500/20">
-                                    Book Now
-                                </a>
-                            </div>
+                            <a href="{{ route('vehicles.show', $vehicle) }}" class="block w-full text-center py-4 rounded-xl bg-slate-50 text-slate-900 font-bold text-sm hover:bg-slate-900 hover:text-white transition-all">
+                                View Details
+                            </a>
                         </div>
                     </div>
                 @endforeach
