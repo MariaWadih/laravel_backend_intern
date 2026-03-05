@@ -46,7 +46,12 @@
                                         <td class="px-6 py-6">
                                             <div class="flex items-center space-x-3">
                                                 <div class="h-10 w-16 bg-slate-100 rounded-lg overflow-hidden shrink-0">
-                                                    <img src="{{ $vehicle->image_url ?? 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=200' }}" class="w-full h-full object-cover">
+                                                    @php
+                                                        $adminImgSrc = $vehicle->image_url
+                                                            ? (str_starts_with($vehicle->image_url, 'http') ? $vehicle->image_url : asset($vehicle->image_url))
+                                                            : 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=200';
+                                                    @endphp
+                                                    <img src="{{ $adminImgSrc }}" class="w-full h-full object-cover">
                                                 </div>
                                                 <div class="flex flex-col">
                                                     <span class="text-sm font-bold text-slate-900">{{ $vehicle->make }} {{ $vehicle->model }}</span>

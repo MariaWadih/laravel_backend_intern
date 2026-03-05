@@ -18,4 +18,14 @@ class Location extends Model
     {
         return $this->hasMany(Reservation::class, 'return_location_id');
     }
+
+    public function vehicles(): HasMany
+    {
+        return $this->hasMany(Vehicle::class);
+    }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
 }

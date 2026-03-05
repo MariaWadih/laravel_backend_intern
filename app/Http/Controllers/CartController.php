@@ -51,7 +51,9 @@ class CartController extends Controller
                     "name" => $item->vehicle->make . " " . $item->vehicle->model,
                     "quantity" => $item->quantity,
                     "price" => $item->vehicle->daily_rate,
-                    "image" => "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2070",
+                    "image" => $item->vehicle->image_url 
+                        ? (str_starts_with($item->vehicle->image_url, 'http') ? $item->vehicle->image_url : asset($item->vehicle->image_url))
+                        : "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2070",
                     "days" => $days,
                     "start_date" => $item->start_date->format('Y-m-d'),
                     "end_date" => $item->end_date->format('Y-m-d'),
@@ -141,7 +143,9 @@ class CartController extends Controller
                 "name" => $vehicle->make . " " . $vehicle->model,
                 "quantity" => 1,
                 "price" => $vehicle->daily_rate,
-                "image" => "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2070",
+                "image" => $vehicle->image_url 
+                    ? (str_starts_with($vehicle->image_url, 'http') ? $vehicle->image_url : asset($vehicle->image_url))
+                    : "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2070",
                 "days" => $days,
                 "start_date" => $request->start_date,
                 "end_date" => $request->end_date,

@@ -12,6 +12,17 @@ class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+    
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($user) {
+            $user->reservations()->delete();
+            $user->cartItems()->delete();
+        });
+    }
+
 
     /**
      * The attributes that are mass assignable.
@@ -56,5 +67,10 @@ class User extends Authenticatable
     public function reservations()
     {
         return $this->hasMany(\App\Models\Reservation::class);
+    }
+
+    public function cartItems()
+    {
+        return $this->hasMany(\App\Models\CartItem::class);
     }
 }

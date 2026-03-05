@@ -50,4 +50,9 @@ class Vehicle extends Model
     {
         return $this->hasMany(MaintenanceRecord::class);
     }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
 }

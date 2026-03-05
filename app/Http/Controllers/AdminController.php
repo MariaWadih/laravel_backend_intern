@@ -22,7 +22,7 @@ class AdminController extends Controller
             'maintenance' => MaintenanceRecord::where('status', '!=', 'completed')->count(),
             'reservations' => Reservation::count(),
             'active_rentals' => Reservation::where('status', 'confirmed')->count(),
-            'total_revenue' => \App\Models\Payment::where('payment_status', 'completed')->sum('amount'),
+            'total_revenue' => \App\Models\Payment::where('status', 'completed')->sum('amount'),
         ];
 
         $recent_reservations = Reservation::with(['user', 'vehicle'])->latest()->take(5)->get();

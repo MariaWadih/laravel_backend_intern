@@ -19,4 +19,9 @@ class InsurancePlan extends Model
             ->withPivot(['price_applied'])
             ->withTimestamps();
     }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
 }

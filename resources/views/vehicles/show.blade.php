@@ -15,8 +15,13 @@
         <!-- Left Side: Main Info -->
         <div class="flex-1">
             <div class="rounded-3xl overflow-hidden bg-slate-100 mb-10 shadow-sm">
-                <img src="{{ $vehicle->image_url ?? 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2000' }}" 
-                     class="w-full h-full object-cover aspect-video" 
+                @php
+                    $imgSrc = $vehicle->image_url
+                        ? (str_starts_with($vehicle->image_url, 'http') ? $vehicle->image_url : asset($vehicle->image_url))
+                        : 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2000';
+                @endphp
+                <img src="{{ $imgSrc }}"
+                     class="w-full h-full object-cover aspect-video"
                      alt="{{ $vehicle->make }} {{ $vehicle->model }}">
             </div>
 
@@ -70,11 +75,12 @@
         </div>
 
         <!-- Right Side: Booking Form -->
-        <div class="w-full lg:w-[400px]">
+        <div class="w-full lg:w-[400px]" id="booking-form">
             <div class="bg-white rounded-3xl shadow-lg border border-slate-100 p-10 sticky top-28" 
                  x-data="{ 
-                    startDate: '', 
-                    endDate: '', 
+                    startDate: '{{ request('start_date') }}', 
+                    endDate: '{{ request('end_date') }}', 
+                    pickupLocation: '{{ request('location_id') ?? request('location') }}',
                     dailyRate: {{ $vehicle->daily_rate }}, 
                     insurancePrice: 0,
                     calculateDays() {
@@ -91,7 +97,8 @@
                     @csrf
                     <div class="space-y-2">
                         <label class="text-[10px] font-bold uppercase text-slate-400 ml-1">Location</label>
-                        <select name="pickup_location_id" required class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 appearance-none @error('pickup_location_id') ring-2 ring-red-500 @enderror">
+                        <select name="pickup_location_id" x-model="pickupLocation" required class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 appearance-none @error('pickup_location_id') ring-2 ring-red-500 @enderror">
+                            <option value="">Select Location</option>
                             @foreach(\App\Models\Location::all() as $location)
                                 <option value="{{ $location->id }}">{{ $location->name }}</option>
                             @endforeach

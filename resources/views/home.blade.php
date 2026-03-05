@@ -161,7 +161,12 @@
                 @foreach($featuredVehicles as $vehicle)
                     <div class="group bg-white rounded-3xl overflow-hidden border border-slate-100 hover:shadow-lg transition-all">
                         <div class="relative h-64 overflow-hidden">
-                            <img src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=1000" 
+                            @php
+                                $homeImgSrc = $vehicle->image_url
+                                    ? (str_starts_with($vehicle->image_url, 'http') ? $vehicle->image_url : asset($vehicle->image_url))
+                                    : 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=1000';
+                            @endphp
+                            <img src="{{ $homeImgSrc }}" 
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                                  alt="{{ $vehicle->make }} {{ $vehicle->model }}">
                             <div class="absolute top-4 left-4">
@@ -183,9 +188,21 @@
                                 </div>
                             </div>
                             
-                            <a href="{{ route('vehicles.show', $vehicle) }}" class="block w-full text-center py-4 rounded-xl bg-slate-50 text-slate-900 font-bold text-sm hover:bg-slate-900 hover:text-white transition-all">
-                                View Details
-                            </a>
+                            <div class="flex gap-3">
+                                <a href="{{ route('vehicles.show', $vehicle) }}" class="flex-1 text-center py-4 rounded-xl bg-slate-50 text-slate-900 font-bold text-sm hover:bg-slate-900 hover:text-white transition-all">
+                                    View Details
+                                </a>
+                                @php
+                                    $homeBookParams = [
+                                        'start_date' => request('start_date'),
+                                        'location_id' => request('location')
+                                    ];
+                                    $homeBookUrl = route('vehicles.show', $vehicle) . '?' . http_build_query($homeBookParams) . '#booking-form';
+                                @endphp
+                                <a href="{{ $homeBookUrl }}" class="flex-1 text-center py-4 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 transition-all shadow-md shadow-blue-500/20">
+                                    Book Now
+                                </a>
+                            </div>
                         </div>
                     </div>
                 @endforeach

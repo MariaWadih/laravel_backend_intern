@@ -118,7 +118,7 @@
                         @foreach($cart as $item)
                         <div class="flex items-start gap-4 p-2 rounded-2xl bg-slate-50/50 border border-slate-100/50">
                             <div class="w-14 h-14 rounded-xl bg-white overflow-hidden shrink-0 shadow-sm border border-slate-100">
-                                <img src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2070" class="w-full h-full object-cover">
+                                <img src="{{ $item['image'] }}" class="w-full h-full object-cover">
                             </div>
                             <div class="flex-1 min-w-0 pt-1">
                                 <h4 class="text-sm font-bold text-slate-900 truncate leading-tight">{{ $item['name'] }}</h4>

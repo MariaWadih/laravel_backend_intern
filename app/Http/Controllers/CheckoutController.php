@@ -139,6 +139,9 @@ class CheckoutController extends Controller
                     "name" => $item->vehicle->make . " " . $item->vehicle->model,
                     "quantity" => $item->quantity,
                     "price" => $item->vehicle->daily_rate,
+                    "image" => $item->vehicle->image_url 
+                        ? (str_starts_with($item->vehicle->image_url, 'http') ? $item->vehicle->image_url : asset($item->vehicle->image_url))
+                        : "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2070",
                     "days" => $days,
                     "start_date" => $item->start_date->format('Y-m-d'),
                     "end_date" => $item->end_date->format('Y-m-d'),
