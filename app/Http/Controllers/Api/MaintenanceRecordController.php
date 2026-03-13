@@ -61,11 +61,13 @@ class MaintenanceRecordController extends Controller
 
         if ($maintenanceRecord->status === 'in_progress') {
             $maintenanceRecord->vehicle->update(['status' => 'maintenance']);
-        } elseif ($maintenanceRecord->status === 'completed') {
-            // Check if there are other in-progress records
+        } else {
+            // Check if there are other in-progress records for this vehicle
             $stillInMaintenance = MaintenanceRecord::where('vehicle_id', $maintenanceRecord->vehicle_id)
                 ->where('status', 'in_progress')
+                ->where('id', '!=', $maintenanceRecord->id)
                 ->exists();
+            
             if (!$stillInMaintenance) {
                 $maintenanceRecord->vehicle->update(['status' => 'available']);
             }
@@ -76,7 +78,18 @@ class MaintenanceRecordController extends Controller
 
     public function destroy(MaintenanceRecord $maintenanceRecord)
     {
+        $vehicleId = $maintenanceRecord->vehicle_id;
         $maintenanceRecord->delete();
+
+        // Check if there are ANY other in-progress records left after deletion
+        $stillInMaintenance = MaintenanceRecord::where('vehicle_id', $vehicleId)
+            ->where('status', 'in_progress')
+            ->exists();
+
+        if (!$stillInMaintenance) {
+            \App\Models\Vehicle::where('id', $vehicleId)->update(['status' => 'available']);
+        }
+
         return response()->json(null, 204);
     }
 }

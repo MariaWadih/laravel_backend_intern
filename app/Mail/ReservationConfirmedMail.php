@@ -21,7 +21,7 @@ class ReservationConfirmedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '✅ Your BabiAuto Reservation is Confirmed! (#' . $this->reservation->id . ')',
+            subject: 'Your BabiAuto Reservation is Confirmed! (#' . $this->reservation->id . ')',
         );
     }
 

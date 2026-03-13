@@ -21,7 +21,7 @@ class NewReservationAdminMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '🚗 New Reservation #' . $this->reservation->id . ' — ' . $this->reservation->user->name,
+            subject: 'New Reservation #' . $this->reservation->id . ' — ' . $this->reservation->user->name,
         );
     }
 

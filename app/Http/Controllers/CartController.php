@@ -9,71 +9,31 @@ use App\Models\CartItem;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use App\Services\CartService;
 
 class CartController extends Controller
 {
+    protected $cartService;
+
+    public function __construct(CartService $cartService)
+    {
+        $this->cartService = $cartService;
+    }
+
     public function index()
     {
-        $cart = $this->getCartContent();
-        
-        $subtotal = 0;
-        $insurance_total = 0;
-        
-        foreach($cart as $id => $details) {
-            $subtotal += $details['price'] * $details['quantity'] * $details['days'];
-            if(isset($details['insurance_price'])) {
-                $insurance_total += $details['insurance_price'] * $details['quantity'] * $details['days'];
-            }
-        }
+        $cart = $this->cartService->getCartContent();
+        $totals = $this->cartService->calculateTotals($cart);
 
-        $total = $subtotal + $insurance_total;
-
-        return view('checkout.index', compact('cart', 'subtotal', 'insurance_total', 'total'));
+        return view('checkout.index', array_merge($totals, ['cart' => $cart]));
     }
 
-    private function getCartContent()
-    {
-        if (Auth::check()) {
-            $dbItems = CartItem::with(['vehicle', 'location', 'insurancePlan'])
-                ->where('user_id', Auth::id())
-                ->get();
-            
-            $cart = [];
-            foreach ($dbItems as $item) {
-                $startDate = Carbon::parse($item->start_date);
-                $endDate = Carbon::parse($item->end_date);
-                $days = $startDate->diffInDays($endDate) ?: 1;
-
-                $cartId = $item->vehicle_id . '_' . $item->start_date->format('Y-m-d') . '_' . $item->end_date->format('Y-m-d');
-                $cart[$cartId] = [
-                    "db_id" => $item->id,
-                    "vehicle_id" => $item->vehicle_id,
-                    "name" => $item->vehicle->make . " " . $item->vehicle->model,
-                    "quantity" => $item->quantity,
-                    "price" => $item->vehicle->daily_rate,
-                    "image" => $item->vehicle->image_url 
-                        ? (str_starts_with($item->vehicle->image_url, 'http') ? $item->vehicle->image_url : asset($item->vehicle->image_url))
-                        : "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2070",
-                    "days" => $days,
-                    "start_date" => $item->start_date->format('Y-m-d'),
-                    "end_date" => $item->end_date->format('Y-m-d'),
-                    "location_name" => $item->location->name,
-                    "location_id" => $item->location_id,
-                    "insurance_name" => $item->insurancePlan ? $item->insurancePlan->name : 'No Insurance',
-                    "insurance_price" => $item->insurancePlan ? $item->insurancePlan->price_per_day : 0,
-                    "insurance_id" => $item->insurance_plan_id,
-                ];
-            }
-            return $cart;
-        }
-
-        return session()->get('cart', []);
-    }
 
     public function add(Request $request, Vehicle $vehicle)
     {
         $request->validate([
             'pickup_location_id' => 'required|exists:locations,id',
+            'return_location_id' => 'nullable|exists:locations,id',
             'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'required|date|after:start_date',
             'insurance_plan_id' => 'nullable|exists:insurance_plans,id',
@@ -85,10 +45,8 @@ class CartController extends Controller
         // Check for overlapping reservations
         $overlappingReservation = \App\Models\Reservation::where('vehicle_id', $vehicle->id)
             ->whereNotIn('status', ['cancelled'])
-            ->where(function($query) use ($startDate, $endDate) {
-                $query->where('pickup_date', '<', $endDate)
-                      ->where('return_date', '>', $startDate);
-            })
+            ->where('pickup_date', '<', $endDate)
+            ->where('return_date', '>', $startDate)
             ->exists();
 
         if ($overlappingReservation) {
@@ -99,10 +57,8 @@ class CartController extends Controller
             // Check if user already has an overlapping item in their cart (optional but good practice)
             $overlappingCartItem = CartItem::where('user_id', Auth::id())
                 ->where('vehicle_id', $vehicle->id)
-                ->where(function($query) use ($startDate, $endDate) {
-                    $query->where('start_date', '<', $endDate)
-                          ->where('end_date', '>', $startDate);
-                })
+                ->where('start_date', '<', $endDate)
+                ->where('end_date', '>', $startDate)
                 ->exists();
 
             if ($overlappingCartItem) {
@@ -113,6 +69,7 @@ class CartController extends Controller
                 'user_id' => Auth::id(),
                 'vehicle_id' => $vehicle->id,
                 'location_id' => $request->pickup_location_id,
+                'return_location_id' => $request->return_location_id ?? $request->pickup_location_id,
                 'insurance_plan_id' => $request->insurance_plan_id,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
@@ -143,14 +100,13 @@ class CartController extends Controller
                 "name" => $vehicle->make . " " . $vehicle->model,
                 "quantity" => 1,
                 "price" => $vehicle->daily_rate,
-                "image" => $vehicle->image_url 
-                    ? (str_starts_with($vehicle->image_url, 'http') ? $vehicle->image_url : asset($vehicle->image_url))
-                    : "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2070",
+                "image" => $vehicle->formatted_image_url,
                 "days" => $days,
                 "start_date" => $request->start_date,
                 "end_date" => $request->end_date,
                 "location_name" => $location->name,
                 "location_id" => $location->id,
+                "return_location_id" => $request->return_location_id ?? $request->pickup_location_id,
                 "insurance_name" => $insurance ? $insurance->name : 'No Insurance',
                 "insurance_price" => $insurance ? $insurance->price_per_day : 0,
                 "insurance_id" => $insurance ? $insurance->id : null,
@@ -165,7 +121,7 @@ class CartController extends Controller
     {
         $request->validate([
             'id' => 'required',
-            'quantity' => 'required|numeric|min:1'
+            'days' => 'required|numeric|min:1'
         ]);
 
         if (Auth::check()) {
@@ -178,10 +134,9 @@ class CartController extends Controller
                     ->first();
 
                 if ($item) {
-                    $newEndDate = Carbon::parse($item->start_date)->addDays($request->quantity);
+                    $newEndDate = Carbon::parse($item->start_date)->addDays($request->days);
                     $item->update([
                         'end_date' => $newEndDate,
-                        'quantity' => 1 // Reset quantity to 1 to avoid double multiplying in total calculations
                     ]);
                 }
             }
@@ -190,13 +145,12 @@ class CartController extends Controller
             if (isset($cart[$request->id])) {
                 // For session cart, we need to update the key as well because it contains dates
                 $details = $cart[$request->id];
-                $newEndDate = Carbon::parse($details['start_date'])->addDays($request->quantity)->format('Y-m-d');
+                $newEndDate = Carbon::parse($details['start_date'])->addDays($request->days)->format('Y-m-d');
                 
                 unset($cart[$request->id]);
                 
                 $details['end_date'] = $newEndDate;
-                $details['days'] = (int)$request->quantity;
-                $details['quantity'] = 1;
+                $details['days'] = (int)$request->days;
                 
                 $newId = $details['vehicle_id'] . '_' . $details['start_date'] . '_' . $newEndDate;
                 $cart[$newId] = $details;
@@ -241,33 +195,4 @@ class CartController extends Controller
         return redirect()->route('home')->with('success', 'Cart cleared.');
     }
 
-    public static function syncSessionCartToDb()
-    {
-        $sessionCart = session()->get('cart', []);
-        if (empty($sessionCart)) return;
-
-        foreach ($sessionCart as $details) {
-            $exists = CartItem::where('user_id', Auth::id())
-                ->where('vehicle_id', $details['vehicle_id'])
-                ->where('start_date', $details['start_date'])
-                ->where('end_date', $details['end_date'])
-                ->first();
-
-            if ($exists) {
-                $exists->increment('quantity', $details['quantity']);
-            } else {
-                CartItem::create([
-                    'user_id' => Auth::id(),
-                    'vehicle_id' => $details['vehicle_id'],
-                    'location_id' => $details['location_id'],
-                    'insurance_plan_id' => $details['insurance_id'],
-                    'start_date' => $details['start_date'],
-                    'end_date' => $details['end_date'],
-                    'quantity' => $details['quantity'],
-                ]);
-            }
-        }
-
-        session()->forget('cart');
-    }
 }

@@ -22,7 +22,6 @@
         .row .label { font-size: 12px; color: #64748b; font-weight: 600; }
         .row .value { font-size: 13px; color: #0f172a; font-weight: 700; text-align: right; max-width: 60%; }
         .vehicle-header { display: flex; align-items: center; gap: 14px; background: #eff6ff; border-radius: 16px; padding: 18px 22px; margin-bottom: 20px; }
-        .vehicle-icon { width: 48px; height: 48px; background: #2563eb; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
         .vehicle-name { font-size: 17px; font-weight: 900; color: #1e40af; }
         .vehicle-sub { font-size: 12px; color: #60a5fa; font-weight: 600; margin-top: 2px; }
         .total-row { background: #0f172a; border-radius: 12px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
@@ -39,7 +38,7 @@
         <div class="header">
             <h1>Your reservation is confirmed!</h1>
             <p>BabiAuto — Premium Car Rental</p>
-            <span class="confirmed-badge">✓ Confirmed</span>
+            <span class="confirmed-badge">Confirmed</span>
         </div>
 
         <div class="body">
@@ -52,7 +51,6 @@
             <!-- Vehicle -->
             <p class="section-title">Your Vehicle</p>
             <div class="vehicle-header">
-                <div class="vehicle-icon">🚗</div>
                 <div>
                     <div class="vehicle-name">{{ $reservation->vehicle->make }} {{ $reservation->vehicle->model }}</div>
                     <div class="vehicle-sub">{{ $reservation->vehicle->year }} · {{ $reservation->vehicle->category->name ?? '' }}</div>
@@ -68,7 +66,7 @@
                 </div>
                 <div class="row">
                     <span class="label">Status</span>
-                    <span class="value" style="color:#16a34a;">✓ Confirmed</span>
+                    <span class="value" style="color:#16a34a;">Confirmed</span>
                 </div>
                 <div class="row">
                     <span class="label">Pick-up Location</span>
@@ -127,7 +125,7 @@
             <!-- Info Box -->
             <div class="info-box">
                 <p>
-                    📋 <strong>What's next?</strong> Please bring a valid driver's license and a copy of this email on your pick-up date.
+                    <strong>What's next?</strong> Please bring a valid driver's license and a copy of this email on your pick-up date.
                     If you have any questions, feel free to contact us at any time.
                 </p>
             </div>

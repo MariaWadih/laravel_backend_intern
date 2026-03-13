@@ -2,12 +2,7 @@
     @forelse($vehicles as $vehicle)
         <div class="group bg-white rounded-3xl overflow-hidden border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-2 sm:p-4">
             <div class="relative h-64 overflow-hidden rounded-2xl">
-                @php
-                    $gridImgSrc = $vehicle->image_url
-                        ? (str_starts_with($vehicle->image_url, 'http') ? $vehicle->image_url : asset($vehicle->image_url))
-                        : 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=1000';
-                @endphp
-                <img src="{{ $gridImgSrc }}"
+                <img src="{{ $vehicle->formatted_image_url }}"
                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                      alt="{{ $vehicle->make }} {{ $vehicle->model }}">
                 <div class="absolute top-4 left-4">

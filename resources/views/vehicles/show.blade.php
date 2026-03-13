@@ -15,12 +15,7 @@
         <!-- Left Side: Main Info -->
         <div class="flex-1">
             <div class="rounded-3xl overflow-hidden bg-slate-100 mb-10 shadow-sm">
-                @php
-                    $imgSrc = $vehicle->image_url
-                        ? (str_starts_with($vehicle->image_url, 'http') ? $vehicle->image_url : asset($vehicle->image_url))
-                        : 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2000';
-                @endphp
-                <img src="{{ $imgSrc }}"
+                <img src="{{ $vehicle->formatted_image_url }}"
                      class="w-full h-full object-cover aspect-video"
                      alt="{{ $vehicle->make }} {{ $vehicle->model }}">
             </div>
@@ -94,14 +89,25 @@
                 
                 <form action="{{ route('cart.add', $vehicle) }}" method="POST" class="space-y-6">
                     @csrf
-                    <div class="space-y-2">
-                        <label class="text-[10px] font-bold uppercase text-slate-400 ml-1">Location</label>
-                        <select name="pickup_location_id" required class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 appearance-none @error('pickup_location_id') ring-2 ring-red-500 @enderror">
-                            @foreach(\App\Models\Location::all() as $location)
-                                <option value="{{ $location->id }}">{{ $location->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('pickup_location_id') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase text-slate-400 ml-1">Pickup Location</label>
+                            <select name="pickup_location_id" required class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 appearance-none @error('pickup_location_id') ring-2 ring-red-500 @enderror">
+                                @foreach(\App\Models\Location::all() as $location)
+                                    <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('pickup_location_id') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase text-slate-400 ml-1">Return Location</label>
+                            <select name="return_location_id" required class="w-full p-4 bg-slate-50 border-none rounded-2xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 appearance-none @error('return_location_id') ring-2 ring-red-500 @enderror">
+                                @foreach(\App\Models\Location::all() as $location)
+                                    <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('return_location_id') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
                     
                     <div class="grid grid-cols-2 gap-4">

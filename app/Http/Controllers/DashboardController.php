@@ -9,7 +9,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $reservations = auth()->user()->reservations()->with('vehicle', 'pickupLocation')->latest()->get();
+        $reservations = auth()->user()->reservations()->with('vehicle', 'pickupLocation')->latest()->paginate(10);
         return view('dashboard', compact('reservations'));
     }
 }

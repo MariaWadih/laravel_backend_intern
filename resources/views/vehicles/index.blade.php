@@ -5,7 +5,7 @@
 @section('content')
 <section class="relative pt-32 pb-16 bg-slate-900 overflow-hidden">
     <div class="absolute inset-0 opacity-20">
-        <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=2000" class="w-full h-full object-cover">
+        <img src="{{ config('app.fleet_bg_image_url') }}" class="w-full h-full object-cover">
     </div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <h1 class="text-4xl md:text-5xl font-bold text-white mb-4 tracking-tight">Our <span class="text-blue-500">Fleet.</span></h1>

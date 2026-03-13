@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\Reservation;
+use App\Mail\ReservationConfirmedMail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class PaymentController extends Controller
 {
@@ -38,6 +40,13 @@ class PaymentController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
+        // Validate amount matches reservation total
+        if ((float) $validated['amount'] !== (float) $reservation->total_amount) {
+            return response()->json([
+                'message' => 'The payment amount does not match the reservation total.'
+            ], 422);
+        }
+
         $payment = Payment::create([
             'reservation_id' => $validated['reservation_id'],
             'amount' => $validated['amount'],
@@ -50,6 +59,10 @@ class PaymentController extends Controller
         // Update reservation status to confirmed
         if ($reservation->status === 'pending') {
             $reservation->update(['status' => 'confirmed']);
+            
+            // Send email notification
+            Mail::to($reservation->user->email)
+                ->send(new ReservationConfirmedMail($reservation));
         }
         
         return response()->json($payment, 201);

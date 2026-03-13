@@ -28,7 +28,7 @@ class ReservationController extends Controller
     public function updateStatus(Request $request, Reservation $reservation)
     {
         $validated = $request->validate([
-            'status' => 'required|in:pending,confirmed,completed,cancelled',
+            'status' => 'required|in:pending,confirmed,ongoing,completed,cancelled',
         ]);
 
         $oldStatus = $reservation->status;

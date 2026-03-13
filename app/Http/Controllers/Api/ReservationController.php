@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Reservation;
 use App\Models\Vehicle;
 use App\Models\InsurancePlan;
+use App\Models\MaintenanceRecord;
+use App\Mail\ReservationConfirmedMail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
 
 class ReservationController extends Controller
@@ -37,15 +40,28 @@ class ReservationController extends Controller
 
         $vehicle = Vehicle::findOrFail($validated['vehicle_id']);
         
-        // Basic availability check
+        // Correct overlap check: existing pickup < requested return AND existing return > requested pickup
+        // This covers all overlap cases including when an existing reservation fully contains the requested period.
+        // Cancelled reservations are excluded as they no longer block availability.
         $conflicts = Reservation::where('vehicle_id', $vehicle->id)
-            ->where(function ($query) use ($validated) {
-                $query->whereBetween('pickup_date', [$validated['pickup_date'], $validated['return_date']])
-                    ->orWhereBetween('return_date', [$validated['pickup_date'], $validated['return_date']]);
-            })->exists();
+            ->where('status', '!=', 'cancelled')
+            ->where('pickup_date', '<', $validated['return_date'])
+            ->where('return_date', '>', $validated['pickup_date'])
+            ->exists();
 
         if ($conflicts) {
             return response()->json(['message' => 'Vehicle is not available for the selected dates.'], 422);
+        }
+
+        // Check if under maintenance
+        $isUnderMaintenance = MaintenanceRecord::where('vehicle_id', $vehicle->id)
+            ->where('status', '!=', 'completed')
+            ->where('start_date', '<', $validated['return_date'])
+            ->where('end_date', '>', $validated['pickup_date'])
+            ->exists();
+
+        if ($isUnderMaintenance) {
+            return response()->json(['message' => 'Vehicle is under maintenance for the selected dates.'], 422);
         }
 
         $pickupDate = Carbon::parse($validated['pickup_date']);
@@ -80,8 +96,12 @@ class ReservationController extends Controller
         return response()->json($reservation->load('insurancePlans'), 201);
     }
 
-    public function show(Reservation $reservation)
+    public function show(Request $request, Reservation $reservation)
     {
+        if ($request->user()->role !== 'admin' && $reservation->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         return response()->json($reservation->load(['user', 'vehicle', 'pickupLocation', 'returnLocation', 'insurancePlans']));
     }
 
@@ -92,7 +112,14 @@ class ReservationController extends Controller
             $validated = $request->validate([
                 'status' => 'required|in:pending,confirmed,cancelled,ongoing,completed',
             ]);
+            $oldStatus = $reservation->status;
             $reservation->update($validated);
+
+            // Send confirmation email to customer when admin confirms via API
+            if ($validated['status'] === 'confirmed' && $oldStatus !== 'confirmed') {
+                Mail::to($reservation->user->email)
+                    ->send(new ReservationConfirmedMail($reservation));
+            }
         } else {
             // Customers can only cancel their own pending/confirmed reservations
             if ($reservation->user_id !== $request->user()->id) {

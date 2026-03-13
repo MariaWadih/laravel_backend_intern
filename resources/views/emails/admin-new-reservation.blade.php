@@ -30,9 +30,9 @@
 <body>
     <div class="wrapper">
         <div class="header">
-            <h1>🚗 New Reservation Received</h1>
+            <h1>New Reservation Received</h1>
             <p>A customer just placed a new booking on BabiAuto</p>
-            <span class="badge">⚡ Action Required</span>
+            <span class="badge">Action Required</span>
         </div>
 
         <div class="body">

@@ -11,6 +11,7 @@ class CartItem extends Model
         'user_id',
         'vehicle_id',
         'location_id',
+        'return_location_id',
         'insurance_plan_id',
         'start_date',
         'end_date',
@@ -35,6 +36,11 @@ class CartItem extends Model
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class);
+    }
+
+    public function returnLocation(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'return_location_id');
     }
 
     public function insurancePlan(): BelongsTo

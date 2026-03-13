@@ -143,12 +143,12 @@
 
 @push('styles')
 <script type="text/javascript">
-    function updateCart(id, quantity) {
-        if(quantity < 1) return;
+    function updateCart(id, days) {
+        if(days < 1) return;
         fetch("{{ route('cart.update') }}", {
             method: "PATCH",
             headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": "{{ csrf_token() }}" },
-            body: JSON.stringify({ id: id, quantity: quantity })
+            body: JSON.stringify({ id: id, days: days })
         }).then(() => window.location.reload());
     }
 

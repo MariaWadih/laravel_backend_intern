@@ -19,16 +19,7 @@
                 </div>
             @endif
 
-            <!-- Errors -->
-            @if ($errors->any())
-                <div class="mb-6 p-4 bg-red-50 border border-red-100 rounded-2xl text-red-600 text-sm font-medium">
-                    <ul class="list-disc list-inside">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+
 
             <form action="{{ route('login') }}" method="POST" class="space-y-6">
                 @csrf

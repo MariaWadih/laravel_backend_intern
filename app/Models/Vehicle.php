@@ -55,4 +55,19 @@ class Vehicle extends Model
     {
         return $this->hasMany(CartItem::class);
     }
+
+    /**
+     * Get the formatted image URL.
+     */
+    public function getFormattedImageUrlAttribute(): string
+    {
+        $url = $this->image_url ?: config('app.vehicle_placeholder_url');
+        
+        // If it's a external URL, return as is. Otherwise, wrap in asset()
+        if (filter_var($url, FILTER_VALIDATE_URL)) {
+            return $url;
+        }
+
+        return asset($url);
+    }
 }

@@ -37,12 +37,7 @@
                         <!-- Vehicle -->
                         <div class="flex flex-col space-y-4">
                             <div class="w-full h-48 bg-slate-50 rounded-3xl overflow-hidden border border-slate-100">
-                                @php
-                                    $resImgSrc = $reservation->vehicle->image_url
-                                        ? (str_starts_with($reservation->vehicle->image_url, 'http') ? $reservation->vehicle->image_url : asset($reservation->vehicle->image_url))
-                                        : 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=600';
-                                @endphp
-                                <img src="{{ $resImgSrc }}" class="w-full h-full object-cover">
+                                <img src="{{ $reservation->vehicle->formatted_image_url }}" class="w-full h-full object-cover">
                             </div>
                             <div class="flex items-end justify-between">
                                 <div>

@@ -13,6 +13,13 @@ return new class extends Migration
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('reservation_id')->constrained()->cascadeOnDelete();
+            $table->decimal('amount', 10, 2);
+            $table->string('method')->default('receipt');
+            $table->enum('status', ['pending', 'completed', 'failed', 'refunded'])->default('pending');
+            $table->string('transaction_ref')->nullable();
+            $table->string('receipt')->nullable();
+            $table->timestamp('paid_at')->nullable();
             $table->timestamps();
         });
     }

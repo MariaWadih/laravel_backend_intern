@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Models\Reservation;
+use App\Models\MaintenanceRecord;
 use App\Mail\NewReservationAdminMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -92,6 +93,7 @@ class WebController extends Controller
     {
         $validated = $request->validate([
             'pickup_location_id' => 'required|exists:locations,id',
+            'return_location_id' => 'nullable|exists:locations,id',
             'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'required|date|after:start_date',
             'insurance_plan_id' => 'nullable|exists:insurance_plans,id',
@@ -106,18 +108,9 @@ class WebController extends Controller
         // Check if already reserved
         $isReserved = Reservation::where('vehicle_id', $vehicle->id)
             ->where('status', '!=', 'cancelled')
-            ->where(function($q) use ($startDateStr, $endDateStr) {
-                $q->where(function($sq) use ($startDateStr, $endDateStr) {
-                    $sq->whereDate('pickup_date', '<=', $startDateStr)
-                       ->whereDate('return_date', '>=', $startDateStr);
-                })->orWhere(function($sq) use ($startDateStr, $endDateStr) {
-                    $sq->whereDate('pickup_date', '<=', $endDateStr)
-                       ->whereDate('return_date', '>=', $endDateStr);
-                })->orWhere(function($sq) use ($startDateStr, $endDateStr) {
-                    $sq->whereDate('pickup_date', '>=', $startDateStr)
-                       ->whereDate('return_date', '<=', $endDateStr);
-                });
-            })->exists();
+            ->where('pickup_date', '<', $endDateStr)
+            ->where('return_date', '>', $startDateStr)
+            ->exists();
 
         if ($isReserved) {
             return back()->withErrors(['start_date' => 'The vehicle is already reserved for these dates.'])->withInput();
@@ -126,18 +119,9 @@ class WebController extends Controller
         // Check if under maintenance
         $isUnderMaintenance = MaintenanceRecord::where('vehicle_id', $vehicle->id)
             ->where('status', '!=', 'completed')
-            ->where(function($q) use ($startDateStr, $endDateStr) {
-                $q->where(function($sq) use ($startDateStr, $endDateStr) {
-                    $sq->whereDate('start_date', '<=', $startDateStr)
-                       ->whereDate('end_date', '>=', $startDateStr);
-                })->orWhere(function($sq) use ($startDateStr, $endDateStr) {
-                    $sq->whereDate('start_date', '<=', $endDateStr)
-                       ->whereDate('end_date', '>=', $endDateStr);
-                })->orWhere(function($sq) use ($startDateStr, $endDateStr) {
-                    $sq->whereDate('start_date', '>=', $startDateStr)
-                       ->whereDate('end_date', '<=', $endDateStr);
-                });
-            })->exists();
+            ->where('start_date', '<', $endDateStr)
+            ->where('end_date', '>', $startDateStr)
+            ->exists();
 
         if ($isUnderMaintenance) {
             return back()->withErrors(['start_date' => 'The vehicle is under maintenance during the selected dates.'])->withInput();
@@ -153,7 +137,7 @@ class WebController extends Controller
             'user_id' => auth()->id(),
             'vehicle_id' => $vehicle->id,
             'pickup_location_id' => $validated['pickup_location_id'],
-            'return_location_id' => $validated['pickup_location_id'], // Default to same for now
+            'return_location_id' => $validated['return_location_id'] ?? $validated['pickup_location_id'],
             'pickup_date' => $validated['start_date'],
             'return_date' => $validated['end_date'],
             'total_amount' => $totalAmount,
@@ -161,13 +145,16 @@ class WebController extends Controller
         ]);
 
         if (isset($validated['insurance_plan_id'])) {
-            $reservation->insurancePlans()->attach($validated['insurance_plan_id']);
             $plan = \App\Models\InsurancePlan::find($validated['insurance_plan_id']);
-            $reservation->increment('total_amount', $plan->price_per_day * $days);
+            $priceApplied = $plan->price_per_day * $days;
+            $reservation->insurancePlans()->attach($validated['insurance_plan_id'], [
+                'price_applied' => $priceApplied
+            ]);
+            $reservation->increment('total_amount', $priceApplied);
         }
 
         // Notify admin
-        Mail::to(config('mail.admin_email', env('ADMIN_EMAIL', 'admin@babiauto.com')))
+        Mail::to(config('mail.admin_email'))
             ->send(new NewReservationAdminMail($reservation));
 
         return redirect()->route('dashboard')->with('success', 'Reservation created successfully!');
@@ -187,7 +174,7 @@ class WebController extends Controller
             'message' => 'required|string',
         ]);
 
-        Mail::to(config('mail.admin_email', env('ADMIN_EMAIL', 'admin@babiauto.com')))
+        Mail::to(config('mail.admin_email'))
             ->send(new ContactInquiryMail($validated));
 
         return back()->with('success', 'Your inquiry has been sent successfully. We will get back to you soon!');

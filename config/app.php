@@ -15,6 +15,12 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'vehicle_placeholder_url' => env('VEHICLE_PLACEHOLDER_URL', 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=2070'),
+
+    'hero_image_url' => env('HERO_IMAGE_URL', 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=2070'),
+
+    'fleet_bg_image_url' => env('FLEET_BG_IMAGE_URL', 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=2000'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

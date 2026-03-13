@@ -27,12 +27,7 @@
 
                         <!-- Car Image -->
                         <div class="md:w-48 h-28 md:h-28 overflow-hidden relative flex-none">
-                            @php
-                                $dashImgSrc = $res->vehicle->image_url
-                                    ? (str_starts_with($res->vehicle->image_url, 'http') ? $res->vehicle->image_url : asset($res->vehicle->image_url))
-                                    : 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=600';
-                            @endphp
-                            <img src="{{ $dashImgSrc }}"
+                            <img src="{{ $res->vehicle->formatted_image_url }}"
                                  alt="Car"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
                         </div>
@@ -126,6 +121,10 @@
                     </a>
                 </div>
             @endforelse
+            
+            <div class="mt-8">
+                {{ $reservations->links() }}
+            </div>
 
         </div>
     </div>

@@ -115,4 +115,17 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Email Address
+    |--------------------------------------------------------------------------
+    |
+    | The email address that receives admin notifications (e.g. new bookings).
+    | Set ADMIN_EMAIL in your .env file. Using config() in application code
+    | ensures this value survives php artisan config:cache in production.
+    |
+    */
+
+    'admin_email' => env('ADMIN_EMAIL', 'admin@babiauto.com'),
+
 ];

@@ -5,7 +5,7 @@
 <section class="relative h-[85vh] flex items-center overflow-hidden pt-20">
     <div class="absolute inset-0 z-0">
         <div class="absolute inset-0 bg-linear-to-r from-white via-white/70 to-transparent z-10"></div>
-        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=2070" 
+        <img src="{{ config('app.hero_image_url') }}" 
              class="w-full h-full object-cover object-center" 
              alt="Luxury Car">
     </div>
@@ -161,12 +161,7 @@
                 @foreach($featuredVehicles as $vehicle)
                     <div class="group bg-white rounded-3xl overflow-hidden border border-slate-100 hover:shadow-lg transition-all">
                         <div class="relative h-64 overflow-hidden">
-                            @php
-                                $homeImgSrc = $vehicle->image_url
-                                    ? (str_starts_with($vehicle->image_url, 'http') ? $vehicle->image_url : asset($vehicle->image_url))
-                                    : 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&q=80&w=1000';
-                            @endphp
-                            <img src="{{ $homeImgSrc }}" 
+                            <img src="{{ $vehicle->formatted_image_url }}" 
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                                  alt="{{ $vehicle->make }} {{ $vehicle->model }}">
                             <div class="absolute top-4 left-4">
@@ -225,7 +220,7 @@
             </div>
             
             <div class="relative hidden lg:block">
-                <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=1000" 
+                <img src="{{ config('app.fleet_bg_image_url') }}" 
                      class="rounded-3xl border border-white/10 shadow-2xl" 
                      alt="Premium Service">
             </div>
